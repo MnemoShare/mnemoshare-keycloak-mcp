@@ -64,19 +64,7 @@ func runHTTP(ctx context.Context, cfg *config.Config, s *mcp.Server) {
 	addr := fmt.Sprintf(":%s", cfg.Port)
 	log.Info().Str("addr", addr).Msg("running in HTTP mode")
 
-	httpHandler := mcp.NewStreamableHTTPHandler(
-		func(r *http.Request) *mcp.Server { return s },
-		nil,
-	)
-
-	mux := http.NewServeMux()
-	mux.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
-		w.WriteHeader(http.StatusOK)
-		_, _ = fmt.Fprint(w, "ok")
-	})
-	mux.Handle("/mcp", httpHandler)
-
-	srv := &http.Server{Addr: addr, Handler: mux}
+	srv := &http.Server{Addr: addr, Handler: newHTTPHandler(s)}
 
 	go func() {
 		<-ctx.Done()
@@ -87,6 +75,21 @@ func runHTTP(ctx context.Context, cfg *config.Config, s *mcp.Server) {
 	if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 		log.Fatal().Err(err).Msg("HTTP server error")
 	}
+}
+
+func newHTTPHandler(s *mcp.Server) http.Handler {
+	httpHandler := mcp.NewStreamableHTTPHandler(
+		func(r *http.Request) *mcp.Server { return s },
+		nil,
+	)
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		_, _ = fmt.Fprint(w, "ok")
+	})
+	mux.Handle("/mcp", http.NewCrossOriginProtection().Handler(httpHandler))
+	return mux
 }
 
 func initLogger(cfg *config.Config) {
