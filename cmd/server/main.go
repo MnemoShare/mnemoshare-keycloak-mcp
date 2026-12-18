@@ -88,7 +88,7 @@ func newHTTPHandler(s *mcp.Server) http.Handler {
 		w.WriteHeader(http.StatusOK)
 		_, _ = fmt.Fprint(w, "ok")
 	})
-	mux.Handle("/mcp", httpHandler)
+	mux.Handle("/mcp", http.NewCrossOriginProtection().Handler(httpHandler))
 	return mux
 }
 
