@@ -64,6 +64,20 @@ func runHTTP(ctx context.Context, cfg *config.Config, s *mcp.Server) {
 	addr := fmt.Sprintf(":%s", cfg.Port)
 	log.Info().Str("addr", addr).Msg("running in HTTP mode")
 
+	srv := &http.Server{Addr: addr, Handler: newHTTPHandler(s)}
+
+	go func() {
+		<-ctx.Done()
+		log.Info().Msg("shutting down HTTP server")
+		_ = srv.Close()
+	}()
+
+	if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+		log.Fatal().Err(err).Msg("HTTP server error")
+	}
+}
+
+func newHTTPHandler(s *mcp.Server) http.Handler {
 	httpHandler := mcp.NewStreamableHTTPHandler(
 		func(r *http.Request) *mcp.Server { return s },
 		nil,
@@ -75,18 +89,7 @@ func runHTTP(ctx context.Context, cfg *config.Config, s *mcp.Server) {
 		_, _ = fmt.Fprint(w, "ok")
 	})
 	mux.Handle("/mcp", httpHandler)
-
-	srv := &http.Server{Addr: addr, Handler: mux}
-
-	go func() {
-		<-ctx.Done()
-		log.Info().Msg("shutting down HTTP server")
-		_ = srv.Close()
-	}()
-
-	if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
-		log.Fatal().Err(err).Msg("HTTP server error")
-	}
+	return mux
 }
 
 func initLogger(cfg *config.Config) {
