@@ -1,7 +1,7 @@
 # Keycloak MCP Server
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Go](https://img.shields.io/badge/Go-1.23+-00ADD8?logo=go&logoColor=white)](https://go.dev)
+[![Go](https://img.shields.io/badge/Go-1.27.5+-00ADD8?logo=go&logoColor=white)](https://go.dev)
 [![MCP](https://img.shields.io/badge/MCP-Compatible-purple)](https://modelcontextprotocol.io)
 
 A comprehensive [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server for Keycloak administration. Provides **139 tools across 13 domains** — manage realms, users, groups, clients, roles, identity providers, authentication flows, and more, all from your AI assistant.
