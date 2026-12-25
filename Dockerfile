@@ -12,7 +12,8 @@ FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c60
 
 RUN apk --no-cache add ca-certificates && \
     addgroup -S appgroup && \
-    adduser -S appuser -G appgroup
+    adduser -S appuser -G appgroup && \
+    apk upgrade --no-cache
 
 WORKDIR /app
 COPY --from=builder /keycloak-mcp .
