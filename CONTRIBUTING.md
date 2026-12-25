@@ -6,7 +6,7 @@ Thanks for your interest in contributing! This guide will help you get started.
 
 ### Prerequisites
 
-- Go 1.23 or later
+- Go 1.27.5 or later
 - A running Keycloak instance for testing
 - Make
 
